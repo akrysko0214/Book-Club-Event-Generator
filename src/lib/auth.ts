@@ -14,6 +14,30 @@ export const DEMO_EMAIL = "demo@demo.com";
 
 export const stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
+// STRIPE_PRICE_ID can be the plan's price ID (price_...) or its product ID
+// (prod_...). For a product ID, we use the product's default price, looked
+// up from Stripe once and remembered.
+let planPriceId: Promise<string> | undefined;
+function getPlanPriceId() {
+  planPriceId ??= (async () => {
+    const id = process.env.STRIPE_PRICE_ID!;
+    if (!id.startsWith("prod_")) {
+      return id;
+    }
+    const product = await stripeClient.products.retrieve(id);
+    const price = product.default_price;
+    if (!price) {
+      throw new Error(`Stripe product ${id} has no default price.`);
+    }
+    return typeof price === "string" ? price : price.id;
+  })().catch((error) => {
+    // Try again next time instead of remembering the failure.
+    planPriceId = undefined;
+    throw error;
+  });
+  return planPriceId;
+}
+
 // True while using Stripe test keys, where only fake cards work.
 export const stripeTestMode =
   process.env.STRIPE_SECRET_KEY?.startsWith("sk_test_") ?? false;
@@ -55,7 +79,7 @@ export const auth = betterAuth({
       createCustomerOnSignUp: true,
       subscription: {
         enabled: true,
-        plans: [{ name: PLAN_NAME, priceId: process.env.STRIPE_PRICE_ID! }],
+        plans: async () => [{ name: PLAN_NAME, priceId: await getPlanPriceId() }],
       },
     }),
     // Lets server code set the login cookie. Must be the last plugin.
