@@ -8,8 +8,8 @@ import Stripe from "stripe";
 // dashboard; STRIPE_PRICE_ID points at it.
 export const PLAN_NAME = "plus";
 
-// The demo account graders sign in with. It has a real (test-mode)
-// subscription, and also gets a button to try the Stripe checkout page.
+// The demo account graders sign in with. It always has paid access, and gets
+// a button to try a test-mode Stripe checkout with fake cards.
 export const DEMO_EMAIL = "demo@demo.com";
 
 export const stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY!);
@@ -17,6 +17,22 @@ export const stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY!);
 // True while using Stripe test keys, where only fake cards work.
 export const stripeTestMode =
   process.env.STRIPE_SECRET_KEY?.startsWith("sk_test_") ?? false;
+
+// Test-mode Stripe settings for the demo account's practice checkout, so it
+// keeps working with fake cards after the site switches to live keys. Uses
+// STRIPE_DEMO_SECRET_KEY / STRIPE_DEMO_PRICE_ID when set, otherwise the main
+// keys while they're still test keys. Never a live key, so the demo can't
+// charge a real card.
+function getDemoCheckout() {
+  const usingDemoKeys = Boolean(process.env.STRIPE_DEMO_SECRET_KEY);
+  const key = usingDemoKeys ? process.env.STRIPE_DEMO_SECRET_KEY : process.env.STRIPE_SECRET_KEY;
+  const priceId = usingDemoKeys ? process.env.STRIPE_DEMO_PRICE_ID : process.env.STRIPE_PRICE_ID;
+  if (!key?.startsWith("sk_test_") || !priceId) {
+    return null;
+  }
+  return { client: new Stripe(key), priceId };
+}
+export const demoCheckout = getDemoCheckout();
 
 // Connection to the Neon database at DATABASE_URL. Better Auth stores
 // accounts, sessions and subscriptions here; the planner also uses it to

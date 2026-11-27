@@ -64,31 +64,44 @@ export function SubscribeCard({ testMode }: { testMode: boolean }) {
 // see invoices or cancel.
 export function ManageBillingButton() {
   const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
 
   async function handleClick() {
     setPending(true);
+    setError("");
     const { error } = await authClient.subscription.billingPortal({
       returnUrl: "/account",
       disableRedirect: false,
     });
     if (error) {
+      // For example, early accounts whose free access came from Stripe test
+      // mode have no live billing details to manage.
+      setError("Billing details aren't available for this account.");
       setPending(false);
     }
   }
 
   return (
-    <button
-      onClick={handleClick}
-      disabled={pending}
-      className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-semibold hover:bg-stone-100 disabled:opacity-60"
-    >
-      {pending ? "Opening…" : "Manage billing"}
-    </button>
+    <div className="text-right">
+      <button
+        onClick={handleClick}
+        disabled={pending}
+        className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-semibold hover:bg-stone-100 disabled:opacity-60"
+      >
+        {pending ? "Opening…" : "Manage billing"}
+      </button>
+      {error && (
+        <p role="alert" className="mt-1 text-xs text-red-700">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 
-// Shown only to the demo account in test mode: opens a real Stripe checkout
-// page so graders can see payments working without a real card.
+// Shown only to the demo account: opens a test-mode Stripe checkout page so
+// graders can see payments working without a real card, even after the site
+// uses live keys.
 export function DemoCheckoutCard() {
   const completed = useSearchParams().get("demo_checkout") === "success";
 

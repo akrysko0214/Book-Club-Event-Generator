@@ -3,7 +3,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { auth, DEMO_EMAIL, stripeTestMode } from "@/lib/auth";
+import { auth, DEMO_EMAIL, demoCheckout, stripeTestMode } from "@/lib/auth";
 import { listEvents } from "@/lib/events";
 import { hasActiveSubscription } from "@/lib/subscription";
 import { DemoCheckoutCard, ManageBillingButton, SubscribeCard } from "./billing";
@@ -37,7 +37,8 @@ async function AccountDetails() {
 
   const { user } = session;
   const subscribed = await hasActiveSubscription(requestHeaders);
-  const showDemoCheckout = user.email === DEMO_EMAIL && stripeTestMode;
+  const isDemo = user.email === DEMO_EMAIL;
+  const showDemoCheckout = isDemo && demoCheckout !== null;
   const recentEvents = (await listEvents(user.id)).slice(0, 3);
 
   return (
@@ -61,11 +62,20 @@ async function AccountDetails() {
       {subscribed ? (
         <>
           <div className="mb-6 flex items-center justify-between gap-4 rounded-2xl bg-white px-6 py-4 shadow-sm ring-1 ring-amber-100">
-            <p className="text-stone-700">
-              <span className="font-semibold text-stone-900">Book Club Plus</span> ·
-              $9.99/month · Active
-            </p>
-            <ManageBillingButton />
+            {isDemo ? (
+              <p className="text-stone-700">
+                <span className="font-semibold text-stone-900">Demo account</span> ·
+                Full paid access
+              </p>
+            ) : (
+              <>
+                <p className="text-stone-700">
+                  <span className="font-semibold text-stone-900">Book Club Plus</span> ·
+                  $9.99/month · Active
+                </p>
+                <ManageBillingButton />
+              </>
+            )}
           </div>
           {showDemoCheckout && <DemoCheckoutCard />}
           {recentEvents.length > 0 && (
