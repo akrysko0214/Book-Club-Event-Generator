@@ -71,7 +71,7 @@ async function AccountDetails() {
               <>
                 <p className="text-stone-700">
                   <span className="font-semibold text-stone-900">Book Club Plus</span> ·
-                  $9.99/month · Active
+                  $1/month · Active
                 </p>
                 <ManageBillingButton />
               </>

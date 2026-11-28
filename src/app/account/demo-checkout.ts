@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth, DEMO_EMAIL, demoCheckout } from "@/lib/auth";
 
-// Opens a real Stripe Checkout page for the $9.99 plan so the demo account
+// Opens a real Stripe Checkout page for the $1 plan so the demo account
 // can see checkout working, even though it already has access. Only for the
 // demo account, and always in test mode, so no real card can be charged.
 //

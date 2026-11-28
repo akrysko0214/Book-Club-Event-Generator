@@ -4,7 +4,7 @@ import { nextCookies } from "better-auth/next-js";
 import { Pool } from "pg";
 import Stripe from "stripe";
 
-// The one paid plan. Its price ($9.99/month) is set up in the Stripe
+// The one paid plan. Its price ($1/month) is set up in the Stripe
 // dashboard; STRIPE_PRICE_ID points at it.
 export const PLAN_NAME = "plus";
 

@@ -175,7 +175,7 @@ export default function Home() {
         <div className="mt-12 rounded-2xl bg-white px-8 py-6 shadow-sm ring-1 ring-amber-100">
           <p className="text-lg">
             <span className="font-bold">Book Club Plus</span>: unlimited event
-            plans for <span className="font-bold">$9.99/month</span>. Cancel anytime.
+            plans for <span className="font-bold">$1/month</span>. Cancel anytime.
           </p>
           <Link
             href="/sign-up"

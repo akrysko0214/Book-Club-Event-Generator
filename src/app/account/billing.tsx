@@ -35,7 +35,7 @@ export function SubscribeCard({ testMode }: { testMode: boolean }) {
         Book Club Plus
       </p>
       <p className="mt-2 text-4xl font-bold">
-        $9.99<span className="text-lg font-medium text-stone-600"> / month</span>
+        $1<span className="text-lg font-medium text-stone-600"> / month</span>
       </p>
       <ul className="mt-6 list-disc space-y-2 pl-5 text-stone-700">
         <li>Unlimited AI-generated event plans for any book</li>
@@ -48,7 +48,7 @@ export function SubscribeCard({ testMode }: { testMode: boolean }) {
         disabled={pending}
         className="mt-6 w-full rounded-lg bg-stone-900 px-5 py-3 font-semibold text-white hover:bg-stone-700 disabled:opacity-60"
       >
-        {pending ? "Opening checkout…" : "Subscribe for $9.99/month"}
+        {pending ? "Opening checkout…" : "Subscribe for $1/month"}
       </button>
       {error && (
         <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -113,7 +113,7 @@ export function DemoCheckoutCard() {
       <h2 className="mt-1 text-xl font-semibold">Try the Stripe checkout</h2>
       <p className="mt-2 text-stone-700">
         This account already has full paid access. Use this button to open the
-        real $9.99/month checkout page that new subscribers see. You can look
+        real $1/month checkout page that new subscribers see. You can look
         around and go back, or finish with the test card below.
       </p>
       {completed && (
